@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance Analytics | Student Grade Tracker</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon">
+        <i data-lucide="graduation-cap"></i>
+      </div>
+      <div class="brand-text">
+        <h2>GradeTracker</h2>
+        <span>Academic System</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="menu-item">
+        <a href="index.html">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="students.html">
+          <i data-lucide="users"></i>
+          <span>Students</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="marks.html">
+          <i data-lucide="award"></i>
+          <span>Marks Entry</span>
+        </a>
+      </li>
+      <li class="menu-item active">
+        <a href="analytics.html">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Analytics</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="comparison.html">
+          <i data-lucide="git-compare"></i>
+          <span>Comparison</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="api-badge">
+        <span class="pulse-dot"></span>
+        <span id="backendStatus">API: Ready</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="top-navbar">
+      <div class="page-title">
+        <h1>Performance Analysis</h1>
+        <p>In-depth academic metrics, grade frequencies, and subject-level insights</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">
+          <i data-lucide="printer"></i> Print Report
+        </button>
+      </div>
+    </header>
+
+    <!-- EXTREME PERFORMERS HIGHLIGHT ROW -->
+    <div class="grid-equal" style="margin-bottom: 28px;">
+      <!-- TOP PERFORMER CARD -->
+      <div class="card" style="border-top: 4px solid var(--success); margin-bottom: 0;">
+        <div class="card-body" style="display: flex; gap: 18px; align-items: center;">
+          <div class="stat-icon green" style="width: 56px; height: 56px;">
+            <i data-lucide="trophy"></i>
+          </div>
+          <div>
+            <span class="badge badge-pass" style="margin-bottom: 6px;">CLASS TOPPER</span>
+            <h3 style="font-size: 1.25rem; font-weight: 700;" id="topperName">-</h3>
+            <p style="font-size: 0.84rem; color: var(--text-muted);" id="topperDetails">-</p>
+            <div style="font-size: 1.15rem; font-weight: 700; color: var(--success-text); margin-top: 4px;">
+              Average: <span id="topperScore">-%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOWEST PERFORMER CARD -->
+      <div class="card" style="border-top: 4px solid var(--danger); margin-bottom: 0;">
+        <div class="card-body" style="display: flex; gap: 18px; align-items: center;">
+          <div class="stat-icon red" style="width: 56px; height: 56px;">
+            <i data-lucide="alert-circle"></i>
+          </div>
+          <div>
+            <span class="badge badge-fail" style="margin-bottom: 6px;">REQUIRES ACADEMIC INTERVENTION</span>
+            <h3 style="font-size: 1.25rem; font-weight: 700;" id="lowestName">-</h3>
+            <p style="font-size: 0.84rem; color: var(--text-muted);" id="lowestDetails">-</p>
+            <div style="font-size: 1.15rem; font-weight: 700; color: var(--danger-text); margin-top: 4px;">
+              Average: <span id="lowestScore">-%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="grid-2">
+      <!-- Grade Distribution Bar Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Grade Frequency Distribution</h2>
+            <p class="card-subtitle">Number of students in each letter grade tier</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <canvas id="gradeBarChart" height="260"></canvas>
+        </div>
+      </div>
+
+      <!-- Pass vs Fail Doughnut Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pass vs Fail Ratio</h2>
+            <p class="card-subtitle">Overall class clearance percentage</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <canvas id="passFailChart" height="260"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBJECT-WISE DETAILED ANALYSIS TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Subject-Wise Performance Analysis</h2>
+          <p class="card-subtitle">Mean scores, class maximums, and minimums per course</p>
+        </div>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+          <table class="data-table" id="subjectAnalyticsTable">
+            <thead>
+              <tr>
+                <th>Subject Name</th>
+                <th>Course Code</th>
+                <th>Class Mean Score</th>
+                <th>Highest Mark</th>
+                <th>Top Scorer</th>
+                <th>Lowest Mark</th>
+                <th>Lowest Scorer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="7" style="text-align: center; padding: 24px;">Loading subject analytics...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/app.js"></script>
+  <script src="js/analytics.js"></script>
+</body>
+</html>

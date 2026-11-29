@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Grade Tracker | Modern Dashboard</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon">
+        <i data-lucide="graduation-cap"></i>
+      </div>
+      <div class="brand-text">
+        <h2>GradeTracker</h2>
+        <span>Academic System</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="menu-item active">
+        <a href="index.html">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="students.html">
+          <i data-lucide="users"></i>
+          <span>Students</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="marks.html">
+          <i data-lucide="award"></i>
+          <span>Marks Entry</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="analytics.html">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Analytics</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="comparison.html">
+          <i data-lucide="git-compare"></i>
+          <span>Comparison</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="api-badge">
+        <span class="pulse-dot"></span>
+        <span id="backendStatus">API: Connecting...</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <header class="top-navbar">
+      <div class="page-title">
+        <h1>Academic Dashboard</h1>
+        <p>Real-time class metrics, student performance, and grade distributions</p>
+      </div>
+      <div class="top-actions">
+        <a href="students.html?action=new" class="btn btn-outline btn-sm">
+          <i data-lucide="user-plus"></i> Add Student
+        </a>
+        <a href="marks.html" class="btn btn-primary btn-sm">
+          <i data-lucide="file-edit"></i> Manage Marks
+        </a>
+      </div>
+    </header>
+
+    <!-- 6 KPI STAT CARDS -->
+    <section class="stats-grid">
+      <!-- 1. Total Students -->
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <i data-lucide="users"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Total Students</h3>
+          <div class="stat-value" id="kpiTotalStudents">-</div>
+          <div class="stat-subtext">Registered candidates</div>
+        </div>
+      </div>
+
+      <!-- 2. Class Average -->
+      <div class="stat-card">
+        <div class="stat-icon sky">
+          <i data-lucide="trending-up"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Class Average</h3>
+          <div class="stat-value" id="kpiClassAverage">-%</div>
+          <div class="stat-subtext">Overall academic mean</div>
+        </div>
+      </div>
+
+      <!-- 3. Highest Score -->
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i data-lucide="award"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Highest Score</h3>
+          <div class="stat-value" id="kpiHighestScore">-%</div>
+          <div class="stat-subtext" id="kpiHighestStudent">Top performer</div>
+        </div>
+      </div>
+
+      <!-- 4. Lowest Score -->
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <i data-lucide="alert-triangle"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Lowest Score</h3>
+          <div class="stat-value" id="kpiLowestScore">-%</div>
+          <div class="stat-subtext" id="kpiLowestStudent">Needs guidance</div>
+        </div>
+      </div>
+
+      <!-- 5. Pass Percentage -->
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i data-lucide="check-circle-2"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Pass Percentage</h3>
+          <div class="stat-value" id="kpiPassPercentage">-%</div>
+          <div class="stat-subtext" id="kpiPassedCount">- students passed</div>
+        </div>
+      </div>
+
+      <!-- 6. Failed Students -->
+      <div class="stat-card">
+        <div class="stat-icon red">
+          <i data-lucide="x-circle"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Failed Students</h3>
+          <div class="stat-value" id="kpiFailedCount">-</div>
+          <div class="stat-subtext" id="kpiFailPercentage">With subject backlogs</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHARTS ROW -->
+    <div class="grid-2">
+      <!-- Performance Overview Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Subject Performance Overview</h2>
+            <p class="card-subtitle">Average scores achieved across curriculum subjects</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <canvas id="subjectPerformanceChart" height="260"></canvas>
+        </div>
+      </div>
+
+      <!-- Grade Distribution Doughnut Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Grade Distribution</h2>
+            <p class="card-subtitle">Breakdown across A+, A, B, C, D, and F</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <canvas id="gradeDistributionChart" height="260"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT TOP PERFORMERS TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Top Academic Performers</h2>
+          <p class="card-subtitle">Highest ranking students sorted by score average</p>
+        </div>
+        <a href="students.html" class="btn btn-outline btn-sm">View All Directory</a>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+          <table class="data-table" id="topStudentsTable">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Student ID</th>
+                <th>Student Name</th>
+                <th>Department</th>
+                <th>Semester</th>
+                <th>Total Marks</th>
+                <th>Average (%)</th>
+                <th>Grade</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="9" style="text-align: center; padding: 24px;">Loading student records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initDashboard();
+    });
+
+    async function initDashboard() {
+      try {
+        const analytics = await apiGet('/analytics');
+        const students = await apiGet('/students');
+
+        // Populate KPIs
+        document.getElementById('kpiTotalStudents').textContent = analytics.totalStudents;
+        document.getElementById('kpiClassAverage').textContent = analytics.classAverage + '%';
+        document.getElementById('kpiHighestScore').textContent = analytics.highestScore + '%';
+        document.getElementById('kpiLowestScore').textContent = analytics.lowestScore + '%';
+        document.getElementById('kpiPassPercentage').textContent = analytics.passPercentage + '%';
+        document.getElementById('kpiPassedCount').textContent = `${analytics.passedStudents} passed`;
+        document.getElementById('kpiFailedCount').textContent = analytics.failedStudents;
+        document.getElementById('kpiFailPercentage').textContent = `${analytics.failPercentage}% fail rate`;
+
+        if (analytics.topPerformer) {
+          document.getElementById('kpiHighestStudent').textContent = `${analytics.topPerformer.name} (${analytics.topPerformer.studentId})`;
+        }
+        if (analytics.lowestPerformer) {
+          document.getElementById('kpiLowestStudent').textContent = `${analytics.lowestPerformer.name} (${analytics.lowestPerformer.studentId})`;
+        }
+
+        // Render Subject Performance Bar Chart
+        if (analytics.subjectAnalytics && analytics.subjectAnalytics.length > 0) {
+          const subLabels = analytics.subjectAnalytics.map(s => s.subjectName);
+          const subAverages = analytics.subjectAnalytics.map(s => s.subjectAverage);
+          const subHighest = analytics.subjectAnalytics.map(s => s.highestMark);
+
+          new Chart(document.getElementById('subjectPerformanceChart'), {
+            type: 'bar',
+            data: {
+              labels: subLabels,
+              datasets: [
+                {
+                  label: 'Subject Average',
+                  data: subAverages,
+                  backgroundColor: '#2563eb',
+                  borderRadius: 6
+                },
+                {
+                  label: 'Highest Scored',
+                  data: subHighest,
+                  backgroundColor: '#10b981',
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              plugins: { legend: { position: 'bottom' } },
+              scales: { y: { min: 0, max: 100 } }
+            }
+          });
+        }
+
+        // Render Grade Distribution Doughnut Chart
+        if (analytics.gradeDistribution) {
+          const grades = Object.keys(analytics.gradeDistribution);
+          const counts = Object.values(analytics.gradeDistribution);
+
+          new Chart(document.getElementById('gradeDistributionChart'), {
+            type: 'doughnut',
+            data: {
+              labels: grades,
+              datasets: [{
+                data: counts,
+                backgroundColor: ['#10b981', '#3b82f6', '#0ea5e9', '#f59e0b', '#f97316', '#ef4444']
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: { legend: { position: 'bottom' } }
+            }
+          });
+        }
+
+        // Render Top Students Table
+        renderTopStudentsTable(students);
+
+      } catch (err) {
+        console.error('Error loading dashboard:', err);
+        showToast('Failed to connect to backend server. Make sure Spring Boot is running on port 8080.', 'error');
+      }
+    }
+
+    function renderTopStudentsTable(students) {
+      const tbody = document.querySelector('#topStudentsTable tbody');
+      if (!students || students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 24px;">No student records found in database.</td></tr>`;
+        return;
+      }
+
+      // Sort by average descending
+      const sorted = [...students].sort((a, b) => (b.averagePercentage || 0) - (a.averagePercentage || 0));
+
+      tbody.innerHTML = sorted.slice(0, 5).map((s, idx) => `
+        <tr>
+          <td><strong>#${idx + 1}</strong></td>
+          <td><code>${s.studentId}</code></td>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.department}</td>
+          <td>Sem ${s.semester}</td>
+          <td>${s.totalMarks != null ? s.totalMarks : '-'} / ${s.maxMarks != null ? s.maxMarks : '-'}</td>
+          <td><strong>${s.averagePercentage != null ? s.averagePercentage.toFixed(1) + '%' : '-'}</strong></td>
+          <td><span class="grade-pill grade-${s.grade.replace('+', '-plus')}">${s.grade}</span></td>
+          <td><span class="badge badge-${s.status.toLowerCase()}">${s.status}</span></td>
+        </tr>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

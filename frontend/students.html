@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Directory | Student Grade Tracker</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon">
+        <i data-lucide="graduation-cap"></i>
+      </div>
+      <div class="brand-text">
+        <h2>GradeTracker</h2>
+        <span>Academic System</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="menu-item">
+        <a href="index.html">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="menu-item active">
+        <a href="students.html">
+          <i data-lucide="users"></i>
+          <span>Students</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="marks.html">
+          <i data-lucide="award"></i>
+          <span>Marks Entry</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="analytics.html">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Analytics</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="comparison.html">
+          <i data-lucide="git-compare"></i>
+          <span>Comparison</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="api-badge">
+        <span class="pulse-dot"></span>
+        <span id="backendStatus">API: Ready</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="top-navbar">
+      <div class="page-title">
+        <h1>Student Directory</h1>
+        <p>Manage, search, filter, and inspect detailed student academic profiles</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-primary btn-sm" onclick="openAddStudentModal()">
+          <i data-lucide="plus"></i> Add New Student
+        </button>
+      </div>
+    </header>
+
+    <!-- SEARCH & FILTER TOOLBAR -->
+    <div class="filter-bar">
+      <!-- Search Input -->
+      <div class="search-box">
+        <i data-lucide="search"></i>
+        <input type="text" id="searchInput" placeholder="Search by Student Name, ID, or Department..." oninput="handleFilterChange()">
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="filter-controls">
+        <!-- Department Filter -->
+        <select class="form-select" id="departmentFilter" onchange="handleFilterChange()">
+          <option value="">All Departments</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="Information Science">Information Science</option>
+          <option value="Electronics & Comm.">Electronics & Comm.</option>
+          <option value="AI & Data Science">AI & Data Science</option>
+          <option value="Mechanical Engg">Mechanical Engg</option>
+        </select>
+
+        <!-- Semester Filter -->
+        <select class="form-select" id="semesterFilter" onchange="handleFilterChange()">
+          <option value="">All Semesters</option>
+          <option value="1">Semester 1</option>
+          <option value="2">Semester 2</option>
+          <option value="3">Semester 3</option>
+          <option value="4">Semester 4</option>
+          <option value="5">Semester 5</option>
+          <option value="6">Semester 6</option>
+          <option value="7">Semester 7</option>
+          <option value="8">Semester 8</option>
+        </select>
+
+        <!-- Grade Filter -->
+        <select class="form-select" id="gradeFilter" onchange="handleFilterChange()">
+          <option value="">All Grades</option>
+          <option value="A+">Grade A+</option>
+          <option value="A">Grade A</option>
+          <option value="B">Grade B</option>
+          <option value="C">Grade C</option>
+          <option value="D">Grade D</option>
+          <option value="F">Grade F</option>
+        </select>
+
+        <!-- Sort By -->
+        <select class="form-select" id="sortBy" onchange="handleFilterChange()">
+          <option value="avg_desc">Average: High to Low</option>
+          <option value="avg_asc">Average: Low to High</option>
+          <option value="name_asc">Name: A to Z</option>
+          <option value="id_asc">Student ID</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- STUDENTS DIRECTORY TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Enrolled Students</h2>
+          <p class="card-subtitle" id="tableRecordCount">Showing 0 student records</p>
+        </div>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+          <table class="data-table" id="studentsTable">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Semester</th>
+                <th>Contact</th>
+                <th>Total Marks</th>
+                <th>Average</th>
+                <th>Grade</th>
+                <th>Status</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="10" style="text-align: center; padding: 24px;">Loading students...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ADD / EDIT STUDENT MODAL -->
+  <div class="modal-overlay" id="studentModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalTitle">Register New Student</h3>
+        <button class="modal-close" onclick="closeStudentModal()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="studentForm" onsubmit="handleSaveStudent(event)">
+        <div class="modal-body">
+          <input type="hidden" id="editStudentDbId">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="studentIdInput">Student ID *</label>
+              <input type="text" class="form-input" id="studentIdInput" placeholder="e.g. STU106" required>
+            </div>
+            <div class="form-group">
+              <label for="nameInput">Full Name *</label>
+              <input type="text" class="form-input" id="nameInput" placeholder="e.g. Ananya Rao" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="emailInput">College Email Address *</label>
+            <input type="email" class="form-input" id="emailInput" placeholder="ananya.rao@college.edu" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="departmentInput">Department *</label>
+              <select class="form-select" id="departmentInput" required>
+                <option value="">Select Department</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Science">Information Science</option>
+                <option value="Electronics & Comm.">Electronics & Comm.</option>
+                <option value="AI & Data Science">AI & Data Science</option>
+                <option value="Mechanical Engg">Mechanical Engg</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="semesterInput">Current Semester *</label>
+              <select class="form-select" id="semesterInput" required>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5" selected>Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="phoneInput">Contact Phone Number *</label>
+            <input type="tel" class="form-input" id="phoneInput" placeholder="+91 9876543215" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeStudentModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveStudentBtn">Save Student Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INDIVIDUAL STUDENT PROFILE / REPORT CARD MODAL -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal-container large">
+      <div class="modal-header">
+        <div>
+          <h3 id="profileName">Student Academic Profile</h3>
+          <p id="profileSub" style="font-size: 0.82rem; color: var(--text-muted);"></p>
+        </div>
+        <button class="modal-close" onclick="closeProfileModal()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Quick Performance Badges -->
+        <div style="display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 140px; background: var(--bg-hover); padding: 14px; border-radius: var(--radius-sm);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">TOTAL MARKS</div>
+            <div style="font-size: 1.3rem; font-weight: 700; margin-top: 4px;" id="profileTotal">-</div>
+          </div>
+          <div style="flex: 1; min-width: 140px; background: var(--bg-hover); padding: 14px; border-radius: var(--radius-sm);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">AVERAGE PERCENTAGE</div>
+            <div style="font-size: 1.3rem; font-weight: 700; margin-top: 4px;" id="profileAverage">-%</div>
+          </div>
+          <div style="flex: 1; min-width: 140px; background: var(--bg-hover); padding: 14px; border-radius: var(--radius-sm);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">FINAL GRADE</div>
+            <div style="font-size: 1.3rem; font-weight: 700; margin-top: 4px;" id="profileGrade">-</div>
+          </div>
+          <div style="flex: 1; min-width: 140px; background: var(--bg-hover); padding: 14px; border-radius: var(--radius-sm);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">RESULT STATUS</div>
+            <div style="font-size: 1.1rem; font-weight: 700; margin-top: 4px;" id="profileStatus">-</div>
+          </div>
+        </div>
+
+        <!-- Subject Breakdown and Chart side by side -->
+        <div class="grid-2">
+          <div>
+            <h4 style="font-size: 0.95rem; margin-bottom: 12px; font-weight: 600;">Subject-wise Marks</h4>
+            <div class="table-responsive">
+              <table class="data-table" id="profileMarksTable">
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Code</th>
+                    <th>Score</th>
+                    <th>Grade</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h4 style="font-size: 0.95rem; margin-bottom: 12px; font-weight: 600;">Subject Score Chart</h4>
+            <div style="background: var(--bg-hover); padding: 12px; border-radius: var(--radius-sm);">
+              <canvas id="profileChart" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeProfileModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/app.js"></script>
+  <script src="js/students.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marks Management | Student Grade Tracker</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon">
+        <i data-lucide="graduation-cap"></i>
+      </div>
+      <div class="brand-text">
+        <h2>GradeTracker</h2>
+        <span>Academic System</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="menu-item">
+        <a href="index.html">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="students.html">
+          <i data-lucide="users"></i>
+          <span>Students</span>
+        </a>
+      </li>
+      <li class="menu-item active">
+        <a href="marks.html">
+          <i data-lucide="award"></i>
+          <span>Marks Entry</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="analytics.html">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Analytics</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="comparison.html">
+          <i data-lucide="git-compare"></i>
+          <span>Comparison</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="api-badge">
+        <span class="pulse-dot"></span>
+        <span id="backendStatus">API: Ready</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="top-navbar">
+      <div class="page-title">
+        <h1>Marks Management</h1>
+        <p>Enter, modify, and automatically compute student subject scores and grades</p>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <!-- MARKS ENTRY FORM CARD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Subject Marks Entry</h2>
+            <p class="card-subtitle">Select a candidate and enter marks between 0.0 and 100.0</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <form id="marksForm" onsubmit="handleSaveMarks(event)">
+            <div class="form-group">
+              <label for="studentSelect">Select Student *</label>
+              <select class="form-select" id="studentSelect" onchange="handleStudentSelectionChange()" required>
+                <option value="">-- Choose a student from directory --</option>
+              </select>
+            </div>
+
+            <div id="subjectsContainer" style="margin-top: 20px;">
+              <p style="color: var(--text-muted); font-size: 0.9rem;">Please select a student to load subjects and record marks.</p>
+            </div>
+
+            <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+              <button type="button" class="btn btn-outline" onclick="resetMarksForm()">Reset</button>
+              <button type="submit" class="btn btn-primary" id="saveMarksBtn" disabled>
+                <i data-lucide="save"></i> Save & Compute Grades
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- LIVE COMPUTATION PREVIEW CARD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live Grade Calculation</h2>
+            <p class="card-subtitle">Auto-updated in real-time as scores are typed</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="background: var(--bg-hover); padding: 18px; border-radius: var(--radius-md); margin-bottom: 20px;">
+            <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">ACTIVE CANDIDATE</div>
+            <div style="font-size: 1.15rem; font-weight: 700; margin-top: 4px;" id="previewStudentName">No Student Selected</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);" id="previewStudentDept">-</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border-color);">
+              <span style="font-size: 0.9rem; color: var(--text-muted);">Total Marks Obtained:</span>
+              <strong style="font-size: 1.05rem;" id="previewTotal">- / -</strong>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border-color);">
+              <span style="font-size: 0.9rem; color: var(--text-muted);">Calculated Average:</span>
+              <strong style="font-size: 1.25rem; color: var(--primary);" id="previewAverage">-%</strong>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border-color);">
+              <span style="font-size: 0.9rem; color: var(--text-muted);">Assigned Letter Grade:</span>
+              <span class="grade-pill grade-A" id="previewGrade" style="font-size: 0.95rem; width: 38px; height: 38px;">-</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px;">
+              <span style="font-size: 0.9rem; color: var(--text-muted);">Academic Status:</span>
+              <span class="badge badge-pending" id="previewStatus">PENDING</span>
+            </div>
+          </div>
+
+          <!-- Grading Criteria Reference Box -->
+          <div style="margin-top: 24px; padding: 14px; border: 1px dashed var(--border-color); border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--text-muted);">
+            <strong>Grading Scale:</strong><br>
+            A+ (90-100%) | A (80-89%) | B (70-79%) | C (60-69%) | D (50-59%) | F (&lt;50%)<br>
+            <em>* Passing requires an overall average &ge; 50% and no subject score below 40%.</em>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY OF CURRENT MARKS TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Class Marks Directory</h2>
+          <p class="card-subtitle">Quick view of all registered student scorecards</p>
+        </div>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+          <table class="data-table" id="allMarksTable">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Student Name</th>
+                <th>Department</th>
+                <th>Total Marks</th>
+                <th>Average</th>
+                <th>Grade</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="8" style="text-align: center; padding: 24px;">Loading marks directory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/app.js"></script>
+  <script src="js/marks.js"></script>
+</body>
+</html>
